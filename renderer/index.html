@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIAMOND AI</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Marked -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- KaTeX -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <!-- mhchem -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/mhchem.min.js"></script>
+    <!-- marked-katex -->
+    <script src="https://cdn.jsdelivr.net/npm/marked-katex-extension@5.0.0/lib/index.umd.js"></script>
+    <!-- Стили -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Загрузочный экран -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-content" id="welcomeContent">
+            <div class="welcome-title">DIAMOND AI</div>
+            <div class="loading-status" id="loadingStatus">Загрузка нейронных связей</div>
+            <div class="loading-bar-container">
+                <div class="loading-bar" id="loadingBar"></div>
+            </div>
+        </div>
+        <img src="https://cdn.discordapp.com/attachments/1223595469746475049/1481904207446675558/photo_2026-03-09_23-24-21-Photoroom.png?ex=69b50257&is=69b3b0d7&hm=698de4777965d8a316a773b34a6dda17c268c4c944afd9a4a844dc6dff3d4db8&" 
+             class="loading-character" id="loadingCharacter" alt="character">
+    </div>
+
+    <!-- Экран выбора входа -->
+    <div class="choice-screen" id="choiceScreen" style="display: none;">
+        <div class="choice-container">
+            <div class="logo">
+                <img src="https://cdn.discordapp.com/attachments/1462418981825810535/1481560468698173450/photo_2026-03-10_13-52-33-Photoroom.png?ex=69b5bc75&is=69b46af5&hm=e4dd8122d96a9f25052d1ee8d78d10e6b360030ba1cacade6766c340c9b5fc1d&" 
+                     alt="DIAMOND AI Logo" class="logo-img">
+                <h1>DIAMOND AI</h1>
+                <p>Выберите вход</p>
+            </div>
+            <div class="options">
+                <div class="option-card featured" id="optionBuiltIn">
+                    <div class="featured-content">
+                        <div class="featured-icon"><i class="fas fa-crown"></i></div>
+                        <div class="featured-text">
+                            <div class="featured-title">Запомниться в Diamond</div>
+                            <div class="featured-desc">Автоматический вход через OpenRouter</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="option-card" id="optionOwnKey">
+                    <div class="option-icon"><i class="fas fa-key"></i></div>
+                    <div class="option-content">
+                        <div class="option-title">Войти по своему ключу</div>
+                        <div class="option-desc">Использовать свой API-ключ</div>
+                    </div>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+            <div class="api-input-section" id="apiInputSection">
+                <div class="input-group">
+                    <label>API-ключ OpenRouter</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-key"></i>
+                        <input type="password" id="apiKeyInput" placeholder="sk-or-v1-...">
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="submitApiKeyBtn"><i class="fas fa-arrow-right"></i> Войти</button>
+                <button class="btn btn-secondary" id="backToOptionsBtn"><i class="fas fa-arrow-left"></i> Назад</button>
+            </div>
+            <div class="footer-note">
+                <a href="https://openrouter.ai" target="_blank"><i class="fas fa-external-link-alt"></i> Получить ключ</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основной интерфейс чата -->
+    <div class="main-ui" id="mainUI" style="display: none;">
+        <header class="title-bar">
+            <div class="title-bar-drag" id="logo-container">
+                <img src="https://cdn.discordapp.com/attachments/1462418981825810535/1481560468698173450/photo_2026-03-10_13-52-33-Photoroom.png?ex=69b5bc75&is=69b46af5&hm=e4dd8122d96a9f25052d1ee8d78d10e6b360030ba1cacade6766c340c9b5fc1d&" 
+                     style="height: 24px; margin-right: 8px; display: inline-block; position: relative; top: 0px;" alt="logo" 
+                     onerror="this.style.display='none'; document.getElementById('fallback-logo').style.display='inline-block';">
+                <i id="fallback-logo" class="fas fa-gem" style="margin-right: 8px; color: #ffffff; display: none;"></i>
+                <span class="brand-name">DIAMOND AI</span>
+                <span class="brand-slogan">— для любых задач</span>
+            </div>
+            <div class="window-controls">
+                <button class="window-btn" id="minimize-btn"><i class="fas fa-window-minimize"></i></button>
+                <button class="window-btn" id="maximize-btn"><i class="fas fa-square"></i></button>
+                <button class="window-btn close" id="close-btn"><i class="fas fa-times"></i></button>
+            </div>
+        </header>
+
+        <div class="app-container">
+            <div class="sidebar-toggle" id="sidebar-toggle">
+                <i class="fas fa-chevron-right" id="toggle-icon"></i>
+            </div>
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <button id="new-chat-btn" class="new-chat-btn"><i class="fas fa-plus"></i> Новый чат</button>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="history-search" placeholder="Поиск в истории...">
+                    </div>
+                </div>
+                <div class="history-list" id="history-list"></div>
+                <div class="sidebar-footer-buttons">
+                    <button class="sidebar-footer-btn" id="discord-btn" title="Discord сервер"><i class="fab fa-discord"></i></button>
+                    <button class="sidebar-footer-btn" id="login-btn" title="Войти"><i class="fas fa-sign-in-alt"></i></button>
+                    <button class="sidebar-footer-btn" id="avatar-btn" title="Выбрать аватар"><i class="fas fa-user-circle"></i></button>
+                </div>
+                <div class="sidebar-footer"><span>Версия программы - 1.0</span></div>
+            </aside>
+            <main class="chat-area">
+                <div class="messages-container" id="messages-container"></div>
+                <div class="input-area">
+                    <div class="input-wrapper">
+                        <textarea id="user-input" placeholder="Сообщите DIAMOND AI..." rows="1"></textarea>
+                        <button class="send-btn" id="send-btn" disabled><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Модалка выбора аватара -->
+    <div id="avatar-modal" class="avatar-modal" style="display: none;">
+        <div class="avatar-modal-content">
+            <div class="avatar-modal-header">
+                <h3>Выберите аватар</h3>
+                <button class="close-modal" id="close-avatar-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="avatar-icons">
+                <div class="avatar-icon" data-icon="fa-robot"><i class="fas fa-robot"></i></div>
+                <div class="avatar-icon" data-icon="fa-user"><i class="fas fa-user"></i></div>
+                <div class="avatar-icon" data-icon="fa-star"><i class="fas fa-star"></i></div>
+                <div class="avatar-icon" data-icon="fa-heart"><i class="fas fa-heart"></i></div>
+                <div class="avatar-icon" data-icon="fa-fire"><i class="fas fa-fire"></i></div>
+                <div class="avatar-icon" data-icon="fa-crown"><i class="fas fa-crown"></i></div>
+            </div>
+            <div class="avatar-upload">
+                <button id="upload-avatar-btn" class="upload-btn"><i class="fas fa-upload"></i> Загрузить своё</button>
+                <button id="reset-avatar-btn" class="reset-btn"><i class="fas fa-undo"></i> Сбросить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Контейнер для тостов -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>
